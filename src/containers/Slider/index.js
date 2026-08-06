@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { Fragment, useEffect, useState } from "react";
 import { useData } from "../../contexts/DataContext";
 import { getMonth } from "../../helpers/Date";
 
@@ -10,23 +10,18 @@ const Slider = () => {
   const byDateDesc = data?.focus.sort((evtA, evtB) =>
     new Date(evtA.date) < new Date(evtB.date) ? -1 : 1
   );
-  const nextCard = () => {
-    setTimeout(
-      () => setIndex(index < byDateDesc.length ? index + 1 : 0),
-      5000
-    );
-  };
   useEffect(() => {
-    nextCard();
-  });
+    if (!byDateDesc) return undefined;
+    const timer = setTimeout(() => {
+      setIndex(index < byDateDesc.length - 1 ? index + 1 : 0);
+    }, 5000);
+    return () => clearTimeout(timer);
+  }, [index, byDateDesc]);
   return (
     <div className="SlideCardList">
       {byDateDesc?.map((event, idx) => (
-        <>
-          <div
-            key={event.title}
-            className={`SlideCard SlideCard--${
-              index === idx ? "display" : "hide"
+        <Fragment key={event.title}>
+          <div className={`SlideCard SlideCard--${index === idx ? "display" : "hide"
             }`}
           >
             <img src={event.cover} alt="forum" />
@@ -40,17 +35,18 @@ const Slider = () => {
           </div>
           <div className="SlideCard__paginationContainer">
             <div className="SlideCard__pagination">
-              {byDateDesc.map((_, radioIdx) => (
+              {byDateDesc.map((radioEvent, radioIdx) => (
                 <input
-                  key={`${event.id}`}
+                  key={radioEvent.title}
                   type="radio"
                   name="radio-button"
                   checked={idx === radioIdx}
+                  readOnly
                 />
               ))}
             </div>
           </div>
-        </>
+        </Fragment>
       ))}
     </div>
   );
